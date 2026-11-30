@@ -28,7 +28,7 @@ type alias Command =
 
 
 type alias Args =
-    { url : String
+    { id : String
     , left : Int
     , top : Int
     , bottom : Int
@@ -48,10 +48,10 @@ type alias ImagesOut =
 The image comes in as a URL string, and the result is another URL string.
 -}
 subImage : String -> Int -> Int -> Int -> Int -> Cmd msg
-subImage urlIn left top right bottom =
+subImage id left top right bottom =
     let
         args =
-            { url = urlIn
+            { id = id
             , left = left
             , top = top
             , right = right

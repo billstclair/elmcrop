@@ -38,33 +38,35 @@
         const command = cmd.command;
         const args = cmd.args;
         if (command == 'subImage') {
-          var url = args.url;
+          var id = args.id;
           // https://search.brave.com/search?q=html+copy+part+of+image&source=desktop&conversation=09d7d894bbd405bd7c8f83606a934b4787f1 says:
-          const img = new Image();
-          img.src = url;
-          img.onload = () => {
-            const canvas = document.createElement('canvas');
-            const left = args.left;
-            const right = args.right;
-            const top = args.top
-            const bottom = args.bottom;
-            height = bottom - top;
-            width = right - left;
-
-            canvas.width = width;
-            canvas.height = height;
-
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, left, top, width, height, 0, 0, width, height);
-
-            canvas.toBlob((blob) => {
-              urlOut = canvas.toDataUrl();
-            });
-
-            imagesOut.send({ command: cmd,
-                             url: url
-                           });
+          const img = document.getElementById(id);
+          if (!img) {
+            console.log("There is no element with id: " + id);
+            return;
           }
+
+          const canvas = document.createElement('canvas');
+          const left = args.left;
+          const right = args.right;
+          const top = args.top
+          const bottom = args.bottom;
+          const height = bottom - top;
+          const width = right - left;
+
+          canvas.width = width;
+          canvas.height = height;
+
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, left, top, width, height, 0, 0, width, height);
+
+          canvas.toBlob((blob) => {
+            urlOut = canvas.toDataUrl();
+          });
+
+          imagesOut.send({ command: cmd,
+                           url: url
+                         });
         } else {
           console.log("Unknown command: ", command);
         }
