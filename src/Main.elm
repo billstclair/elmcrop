@@ -9,8 +9,11 @@
 --
 -- TODO:
 --
--- Sometimes the capturedUrl fails to convert (from LocalStorage).
---   Don't know why yet.
+-- Show entire image on left. This will sometimes include blank area
+-- above/below or right/left of image.
+--
+-- Sometimes the capturedUrl fails to convert
+-- (from LocalStorage).  Don't know why yet.
 --
 -------------------------------------------------------------------------------
 
