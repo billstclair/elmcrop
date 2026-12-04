@@ -9,11 +9,9 @@
 --
 -- TODO:
 --
--- Show entire image on left. This will sometimes include blank area
--- above/below or right/left of image.
---
 -- Sometimes the capturedUrl fails to convert
 -- (from LocalStorage).  Don't know why yet.
+-- May have been fixed by switching to .webp format (it's smaller).
 --
 -------------------------------------------------------------------------------
 
@@ -584,7 +582,7 @@ viewLeftColumn model viewSizes =
                         [ img
                             [ src capturedUrl
                             , id strings.leftImg
-                            , style "object-fit" "cover"
+                            , style "object-fit" "contain"
                             , style "width" "100%"
                             , style "height" "100%"
                             , draggable "false"
