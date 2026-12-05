@@ -45,7 +45,10 @@ type alias ImagesOut =
 
 
 {-| Take a portion of an existing image.
-The image comes in as a URL string, and the result is another URL string.
+
+The image comes in as an id string, and the result, sent to
+`imagesOut` is a data URL string.
+
 -}
 subImage : String -> Int -> Int -> Int -> Int -> Cmd msg
 subImage id left top right bottom =

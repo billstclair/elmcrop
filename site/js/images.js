@@ -61,7 +61,7 @@
           ctx.drawImage(img, left, top, width, height, 0, 0, width, height);
 
           canvas.toBlob((blob) => {
-            urlOut = canvas.toDataUrl();
+            urlOut = canvas.toDataUrl("images/webp");
           });
 
           imagesOut.send({ command: cmd,

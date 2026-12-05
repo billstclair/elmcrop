@@ -906,10 +906,10 @@ updateInternal msg model =
                 |> withNoCmd
 
         GotViewportOf id result ->
-            let
-                r =
-                    Debugging.log ("GotViewportOf \"" ++ id ++ "\"") result
-            in
+            -- let
+            --r =
+            --  Debugging.log ("GotViewportOf \"" ++ id ++ "\"") result
+            -- in
             case result of
                 Err err ->
                     model |> withNoCmd
@@ -1086,7 +1086,8 @@ gotWindowSize : Model -> Int -> Int -> Model
 gotWindowSize model w h =
     let
         wwhh =
-            Debugging.log "gotWindowSize" ( w, h )
+            --Debugging.log "gotWindowSize"
+            ( w, h )
     in
     { model
         | windowSize = Just wwhh
