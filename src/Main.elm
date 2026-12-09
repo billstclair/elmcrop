@@ -197,6 +197,7 @@ type Msg
     | CaptureScreen String
     | TimedCaptureScreen
     | SetCapturedUrl String
+    | SetSelectedUrl String
     | Drop (List File)
     | MouseDownLeft ( Float, Float )
     | MouseMoveLeft ( Float, Float )
@@ -206,7 +207,8 @@ type Msg
 
 defaultCapturedUrl : Maybe String
 defaultCapturedUrl =
-    Just "images/icon-512.png"
+    -- Just "images/icon-512.png"
+    Just "images/icon-192.png"
 
 
 init : Value -> Url -> Key -> ( Model, Cmd Msg )
@@ -1004,6 +1006,15 @@ updateInternal msg model =
             { model | capturedUrl = Just url }
                 |> addImgSize strings.leftImg
                 |> withCmd (saveCapturedUrl url)
+
+        SetSelectedUrl url ->
+            let
+                urlHead =
+                    logLongString "SetSelectededUrl" url
+            in
+            { model | selectedUrl = Just url }
+                |> addImgSize strings.leftImg
+                |> withCmd (saveSelectedUrl url)
 
         Drop files ->
             let
