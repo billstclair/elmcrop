@@ -162,12 +162,14 @@ type alias Model =
     , delays : List DelayedCmd
     , visibility : Visibility
     , captureOnHide : Maybe String
+    , prefixSet : Bool
     , mouseDownLeft : Maybe ( Float, Float )
     , mouseMoveLeft : Maybe ( Float, Float )
     , error : String
 
     -- Persisted separately from Model
     , capturedUrl : Maybe String
+    , selectedUrl : Maybe String
 
     -- Persistent below here
     , windowSize : Maybe WindowSize
@@ -215,6 +217,7 @@ init flags url key =
     , delays = []
     , visibility = Visible
     , captureOnHide = Nothing
+    , prefixSet = False
     , mouseDownLeft = Nothing
     , mouseMoveLeft = Nothing
     , error = chars.nbsp
@@ -224,6 +227,7 @@ init flags url key =
 
     -- Persistent below here
     , capturedUrl = defaultCapturedUrl
+    , selectedUrl = defaultCapturedUrl
     }
         |> addDelay minimumDelay
             (Task.perform GotViewport Dom.getViewport)
@@ -548,6 +552,7 @@ viewBody model =
 
 strings =
     { leftImg = "leftImg"
+    , rightImg = "rightImg"
     , imgSize = "imgSize"
     , dropHere = "dropHere"
     , top = "top"
@@ -666,12 +671,41 @@ viewRightColumn model viewSizes =
                     (viewSizes.tableHeight
                         - viewSizes.dropHereHeight
                     )
-            , style "background-color" "blue"
+            , style "background-color" "white"
             , style "border" <| px viewSizes.borderWidth ++ ", solid"
             ]
-            []
+            [ case model.selectedUrl of
+                Nothing ->
+                    text ""
+
+                Just selectedUrl ->
+                    span []
+                        [ img
+                            [ src selectedUrl
+                            , id strings.rightImg
+                            , style "object-fit" "contain"
+                            , style "width" "100%"
+                            , style "height" "100%"
+                            , draggable "true"
+                            ]
+                            []
+                        , case Dict.get strings.rightImg model.imgSizes of
+                            Nothing ->
+                                text chars.nbsp
+
+                            Just { naturalWidth, naturalHeight } ->
+                                div
+                                    [ style "float" "right"
+                                    , id strings.imgSize
+                                    ]
+                                    [ text <|
+                                        String.fromInt naturalWidth
+                                            ++ ", "
+                                            ++ String.fromInt naturalHeight
+                                    ]
+                        ]
+            ]
         , div [ style "float" "right" ]
-            -- TODO: size the right image
             [ text chars.nbsp ]
         ]
 
@@ -813,7 +847,7 @@ update msg model =
     newModel
         |> withCmds
             [ cmd
-            , if newSavedModel /= oldSavedModel then
+            , if model.prefixSet && newSavedModel /= oldSavedModel then
                 LocalStorage.put "model" <| encodeSavedModel newSavedModel
 
               else
@@ -840,7 +874,11 @@ updateInternal msg model =
                 , delays = delays
             }
                 |> (if model.now == 0 then
-                        addImgSizes [ strings.leftImg, strings.imgSize ]
+                        addImgSizes
+                            [ strings.leftImg
+                            , strings.rightImg
+                            , strings.imgSize
+                            ]
 
                     else
                         identity
@@ -1132,11 +1170,18 @@ receiveLocalStorage model value =
         Ok command ->
             case command.getOrPut of
                 SetPrefix ->
-                    model |> withCmd (LocalStorage.get "capturedUrl")
+                    { model | prefixSet = True }
+                        |> withCmds
+                            [ LocalStorage.get "capturedUrl"
+                            , LocalStorage.get "selectedUrl"
+                            ]
 
                 Get ->
                     if command.key == "capturedUrl" then
                         receiveCapturedUrl command.value model
+
+                    else if command.key == "selectedUrl" then
+                        receiveSelectedUrl command.value model
 
                     else if command.key == "model" then
                         receiveModel command.value model
@@ -1157,28 +1202,34 @@ logLongString label value =
 
 receiveCapturedUrl : Value -> Model -> ( Model, Cmd Msg )
 receiveCapturedUrl value model =
-    let
-        withGetModelCmd =
-            withCmd <| LocalStorage.get "model"
+    receiveUrl (\url -> { model | capturedUrl = url }) value model |> withCmd (LocalStorage.get "model")
 
+
+receiveSelectedUrl : Value -> Model -> ( Model, Cmd Msg )
+receiveSelectedUrl value model =
+    receiveUrl (\url -> { model | selectedUrl = url }) value model |> withNoCmd
+
+
+receiveUrl : (Maybe String -> Model) -> Value -> Model -> Model
+receiveUrl setter value model =
+    let
         json =
-            logLongString "receiveCapturedUrl" <| JE.encode 0 value
+            logLongString "receiveUrl" <| JE.encode 0 value
     in
     if value == JE.null then
-        model |> withGetModelCmd
+        model
 
     else
         case JD.decodeValue JD.string value of
             Err err ->
                 let
                     err2 =
-                        Debugging.log "ReceiveCapturedUrl error" err
+                        Debugging.log "ReceiveUrl error" err
                 in
-                model |> withGetModelCmd
+                model
 
             Ok url ->
-                { model | capturedUrl = Just url }
-                    |> withGetModelCmd
+                setter (Just url)
 
 
 receiveModel : Value -> Model -> ( Model, Cmd Msg )
@@ -1242,6 +1293,11 @@ receiveCaptureScreen model value =
 saveCapturedUrl : String -> Cmd msg
 saveCapturedUrl capturedUrl =
     LocalStorage.put "capturedUrl" <| JE.string capturedUrl
+
+
+saveSelectedUrl : String -> Cmd msg
+saveSelectedUrl selectedUrl =
+    LocalStorage.put "selectedUrl" <| JE.string selectedUrl
 
 
 type alias ImgSize =
