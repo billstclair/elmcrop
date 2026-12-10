@@ -203,6 +203,7 @@ type Msg
     | MouseMoveLeft ( Float, Float )
     | MouseUpLeft ( Float, Float )
     | MouseLeaveLeft ( Float, Float )
+    | SampleLeftSide (Maybe ( Float, Float )) (Maybe ( Float, Float ))
 
 
 defaultCapturedUrl : Maybe String
@@ -1048,12 +1049,17 @@ updateInternal msg model =
 
         MouseUpLeft ( x, y ) ->
             -- TODO: move selected rectangle to right side
+            let
+                cmd =
+                    Task.perform (SampleLeftSide model.mouseDownLeft) <|
+                        Task.succeed model.mouseMoveLeft
+            in
             { model
                 | mouseDownLeft = Nothing
                 , mouseMoveLeft = Nothing
             }
                 --|> setErrorPos "MouseUpLeft" x y
-                |> withNoCmd
+                |> withCmd cmd
 
         MouseLeaveLeft ( x, y ) ->
             { model
@@ -1062,6 +1068,19 @@ updateInternal msg model =
             }
                 --|> setErrorPos "MouseLeaveLeft" x y
                 |> withNoCmd
+
+        SampleLeftSide maybeMouseDownLeft maybeMouseMoveLeft ->
+            case maybeMouseDownLeft of
+                Nothing ->
+                    model |> withNoCmd
+
+                Just mouseDownLeft ->
+                    case maybeMouseMoveLeft of
+                        Nothing ->
+                            model |> withNoCmd
+
+                        Just mouseMoveLeft ->
+                            sampleLeftSide model mouseDownLeft mouseMoveLeft
 
         OnUrlChange url ->
             model |> withNoCmd
@@ -1076,6 +1095,15 @@ updateInternal msg model =
 
         ReloadFromServer ->
             model |> withCmd Navigation.reloadAndSkipCache
+
+
+sampleLeftSide : Model -> ( Float, Float ) -> ( Float, Float ) -> ( Model, Cmd Msg )
+sampleLeftSide model mouseDownLeft mouseMoveLeft =
+    let
+        ( mmdl, mmml ) =
+            Debug.log "sampleLeftSide" ( mouseDownLeft, mouseMoveLeft )
+    in
+    model |> withNoCmd
 
 
 setErrorPos : String -> Float -> Float -> Model -> Model
