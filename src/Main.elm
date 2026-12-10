@@ -640,10 +640,9 @@ viewRedRectangle model ( mdlX, mdlY ) ( mmlX, mmlY ) =
         bottom =
             max mdlY mmlY
 
-        ignore =
-            Debugging.log "( (left, top), (right, bottom) )"
-                ( ( left, top ), ( right, bottom ) )
-
+        --ignore =
+        --    Debugging.log "( (left, top), (right, bottom) )"
+        --        ( ( left, top ), ( right, bottom ) )
         width =
             right - left - 4
 
@@ -1032,7 +1031,7 @@ updateInternal msg model =
 
         MouseDownLeft ( x, y ) ->
             { model | mouseDownLeft = Just ( x, y ) }
-                |> setErrorPos "MouseDownLeft" x y
+                --|> setErrorPos "MouseDownLeft" x y
                 |> withNoCmd
 
         MouseMoveLeft ( x, y ) ->
@@ -1044,7 +1043,7 @@ updateInternal msg model =
                     else
                         Nothing
             }
-                |> setErrorPos "MouseMoveLeft" x y
+                --|> setErrorPos "MouseMoveLeft" x y
                 |> withNoCmd
 
         MouseUpLeft ( x, y ) ->
@@ -1053,7 +1052,7 @@ updateInternal msg model =
                 | mouseDownLeft = Nothing
                 , mouseMoveLeft = Nothing
             }
-                |> setErrorPos "MouseUpLeft" x y
+                --|> setErrorPos "MouseUpLeft" x y
                 |> withNoCmd
 
         MouseLeaveLeft ( x, y ) ->
@@ -1061,7 +1060,7 @@ updateInternal msg model =
                 | mouseDownLeft = Nothing
                 , mouseMoveLeft = Nothing
             }
-                |> setErrorPos "MouseLeaveLeft" x y
+                --|> setErrorPos "MouseLeaveLeft" x y
                 |> withNoCmd
 
         OnUrlChange url ->
