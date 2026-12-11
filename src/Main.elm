@@ -437,9 +437,6 @@ viewBody model =
               , Html.Events.custom "dragleave" dragEnterDecoder
               , Html.Events.custom "drop" dropDecoder
               ]
-
-            -- TODO: Fix type mismatch
-            --, dzehAttributes
             ]
         )
         [ div
@@ -554,7 +551,8 @@ viewBody model =
 
 
 strings =
-    { leftImg = "leftImg"
+    { leftDiv = "leftDiv"
+    , leftImg = "leftImg"
     , rightImg = "rightImg"
     , imgSize = "imgSize"
     , dropHere = "dropHere"
@@ -569,7 +567,8 @@ viewLeftColumn model viewSizes =
         [ div [ id strings.dropHere ]
             [ text "Drop picture here" ]
         , div
-            [ style "width" <|
+            [ id strings.leftDiv
+            , style "width" <|
                 px (viewSizes.leftColumnWidth - (2 * viewSizes.borderWidth))
             , style "height" <|
                 px (viewSizes.tableHeight - viewSizes.dropHereHeight)
@@ -585,7 +584,6 @@ viewLeftColumn model viewSizes =
                     text ""
 
                 Just capturedUrl ->
-                    -- TODO Drag image that is too big to fit
                     span []
                         [ img
                             [ src capturedUrl
@@ -877,7 +875,8 @@ updateInternal msg model =
             }
                 |> (if model.now == 0 then
                         addImgSizes
-                            [ strings.leftImg
+                            [ strings.leftDiv
+                            , strings.leftImg
                             , strings.rightImg
                             , strings.imgSize
                             ]
@@ -1048,7 +1047,6 @@ updateInternal msg model =
                 |> withNoCmd
 
         MouseUpLeft ( x, y ) ->
-            -- TODO: move selected rectangle to right side
             let
                 cmd =
                     Task.perform (SampleLeftSide model.mouseDownLeft) <|
@@ -1102,7 +1100,14 @@ sampleLeftSide model mouseDownLeft mouseMoveLeft =
     let
         ( mmdl, mmml ) =
             Debug.log "sampleLeftSide" ( mouseDownLeft, mouseMoveLeft )
+
+        leftDivViewport =
+            Dict.get strings.leftDiv model.divViewports
+
+        leftImgViewport =
+            Dict.get strings.leftImg model.divViewports
     in
+    -- TODO: move image selection to right
     model |> withNoCmd
 
 
@@ -1173,6 +1178,7 @@ gotWindowSize model w h =
                 [ gotViewportOfCmd strings.top
                 , gotViewportOfCmd strings.bottom
                 , gotViewportOfCmd strings.dropHere
+                , gotViewportOfCmd strings.leftDiv
                 , gotViewportOfCmd strings.imgSize
                 ]
             )
