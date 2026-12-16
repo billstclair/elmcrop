@@ -1102,13 +1102,40 @@ sampleLeftSide model mouseDownLeft mouseMoveLeft =
             Debug.log "sampleLeftSide" ( mouseDownLeft, mouseMoveLeft )
 
         leftDivViewport =
-            Dict.get strings.leftDiv model.divViewports
+            Debugging.log "leftDivViewPort" <|
+                Dict.get strings.leftDiv model.divViewports
 
-        leftImgViewport =
-            Dict.get strings.leftImg model.divViewports
+        leftImgSize =
+            Debugging.log "leftImgSize" <|
+                Dict.get strings.leftImg model.imgSizes
     in
-    -- TODO: move image selection to right
-    model |> withNoCmd
+    if leftDivViewport == Nothing || leftImgSize == Nothing then
+        model |> withNoCmd
+
+    else
+        let
+            ( xStart, yStart ) =
+                mouseDownLeft
+
+            ( xEnd, yEnd ) =
+                mouseMoveLeft
+
+            ( top, bottom ) =
+                if yStart < yEnd then
+                    ( yStart, yEnd )
+
+                else
+                    ( yEnd, yStart )
+
+            ( left, right ) =
+                if xStart < xEnd then
+                    ( xStart, xEnd )
+
+                else
+                    ( xEnd, xStart )
+        in
+        -- TODO: move image selection to right
+        model |> withNoCmd
 
 
 setErrorPos : String -> Float -> Float -> Model -> Model
