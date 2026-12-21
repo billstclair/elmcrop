@@ -60,8 +60,10 @@
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, left, top, width, height, 0, 0, width, height);
 
+          var url = null;
+
           canvas.toBlob((blob) => {
-            urlOut = canvas.toDataUrl("images/webp");
+            url = canvas.toDataUrl("images/webp");
           });
 
           imagesOut.send({ command: cmd,

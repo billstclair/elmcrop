@@ -1095,6 +1095,8 @@ updateInternal msg model =
             model |> withCmd Navigation.reloadAndSkipCache
 
 
+{-| The central sampling function.
+-}
 sampleLeftSide : Model -> ( Float, Float ) -> ( Float, Float ) -> ( Model, Cmd Msg )
 sampleLeftSide model mouseDownLeft mouseMoveLeft =
     let
@@ -1139,10 +1141,10 @@ sampleLeftSide model mouseDownLeft mouseMoveLeft =
 
 
 setErrorPos : String -> Float -> Float -> Model -> Model
-setErrorPos string x y model =
+setErrorPos message x y model =
     { model
         | error =
-            string ++ " (" ++ String.fromFloat x ++ ", " ++ String.fromFloat y ++ ")"
+            message ++ " (" ++ String.fromFloat x ++ ", " ++ String.fromFloat y ++ ")"
     }
 
 
