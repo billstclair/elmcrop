@@ -914,7 +914,7 @@ updateInternal msg model =
                             else
                                 ( model, Cmd.none )
             in
-            { mdl | visibility = Debugging.log "visibility" visibility }
+            { mdl | visibility = visibility }
                 |> withCmds
                     [ cmd
                     , if playUpDown then
@@ -1095,6 +1095,21 @@ updateInternal msg model =
             model |> withCmd Navigation.reloadAndSkipCache
 
 
+zeroDivViewport : Viewport
+zeroDivViewport =
+    { scene =
+        { width = 0
+        , height = 0
+        }
+    , viewport =
+        { x = 0
+        , y = 0
+        , width = 0
+        , height = 0
+        }
+    }
+
+
 {-| The central sampling function.
 -}
 sampleLeftSide : Model -> ( Float, Float ) -> ( Float, Float ) -> ( Model, Cmd Msg )
@@ -1135,6 +1150,33 @@ sampleLeftSide model mouseDownLeft mouseMoveLeft =
 
                 else
                     ( xEnd, xStart )
+
+            imgSize =
+                case leftImgSize of
+                    Nothing ->
+                        --can't happen
+                        zeroImgSize
+
+                    Just size ->
+                        size
+
+            ( imgWidth, imgHeight ) =
+                ( imgSize.naturalWidth, imgSize.naturalHeight )
+
+            divViewport =
+                case leftDivViewport of
+                    Nothing ->
+                        -- Can't happen
+                        zeroDivViewport
+
+                    Just viewport ->
+                        viewport
+
+            divWidth =
+                divViewport.viewport.width
+
+            divHeight =
+                divViewport.viewport.height
         in
         -- TODO: move image selection to right
         model |> withNoCmd
@@ -1380,6 +1422,11 @@ type alias ImgSize =
     , height : Int
     , naturalHeight : Int
     }
+
+
+zeroImgSize : ImgSize
+zeroImgSize =
+    ImgSize "" 0 0 0 0
 
 
 receiveImgSize : Model -> Value -> ( Model, Cmd Msg )
