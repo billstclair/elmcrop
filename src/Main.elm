@@ -21,7 +21,7 @@ port module Main exposing (main)
 --
 
 import Browser exposing (Document, UrlRequest(..))
-import Browser.Dom as Dom exposing (Viewport)
+import Browser.Dom as Dom exposing (Element, Viewport)
 import Browser.Events as Events exposing (Visibility(..))
 import Browser.Navigation as Navigation exposing (Key)
 import Cmd.Extra exposing (addCmd, withCmd, withCmds, withNoCmd)
@@ -174,6 +174,7 @@ type alias Model =
     -- Persistent below here
     , windowSize : Maybe WindowSize
     , divViewports : Dict String Viewport
+    , divElements : Dict String Element
     , imgSizes : Dict String ImgSize
     }
 
@@ -192,6 +193,7 @@ type Msg
     | GotViewport Viewport
     | OnResize Int Int
     | GotViewportOf String (Result Dom.Error Viewport)
+    | GotElementOf String (Result Dom.Error Element)
     | Play String
     | CloseImage
     | CaptureScreen String
@@ -226,6 +228,7 @@ init flags url key =
     , error = chars.nbsp
     , windowSize = Nothing
     , divViewports = Dict.empty
+    , divElements = Dict.empty
     , imgSizes = Dict.empty
 
     -- Persistent below here
@@ -960,6 +963,22 @@ updateInternal msg model =
                     }
                         |> withNoCmd
 
+        GotElementOf id result ->
+            --let
+            --    r =
+            --         Debugging.log ("GotElementOf \"" ++ id ++ "\"") result
+            -- in
+            case result of
+                Err err ->
+                    model |> withNoCmd
+
+                Ok element ->
+                    { model
+                        | divElements =
+                            Dict.insert id element model.divElements
+                    }
+                        |> withNoCmd
+
         Play filename ->
             model |> withCmd (playFile filename)
 
@@ -1172,11 +1191,25 @@ sampleLeftSide model mouseDownLeft mouseMoveLeft =
                     Just viewport ->
                         viewport
 
-            divWidth =
-                divViewport.viewport.width
+            ( divWidth, divHeight ) =
+                ( round divViewport.viewport.width, round divViewport.viewport.height )
 
-            divHeight =
-                divViewport.viewport.height
+            ( widthDif, heightDif ) =
+                ( divWidth - imgWidth, divHeight - imgHeight )
+
+            ( imgLeft, imgRight ) =
+                if widthDif < 0 then
+                    ( -widthDif // 2, divWidth + (widthDif // 2) )
+
+                else
+                    ( 0, divWidth )
+
+            ( imgTop, imgBottom ) =
+                if heightDif < 0 then
+                    ( -heightDif // 2, divHeight + (heightDif // 2) )
+
+                else
+                    ( 0, divHeight )
         in
         -- TODO: move image selection to right
         model |> withNoCmd
@@ -1251,6 +1284,7 @@ gotWindowSize model w h =
                 , gotViewportOfCmd strings.dropHere
                 , gotViewportOfCmd strings.leftDiv
                 , gotViewportOfCmd strings.imgSize
+                , gotElementOfCmd strings.leftDiv
                 ]
             )
 
@@ -1258,6 +1292,11 @@ gotWindowSize model w h =
 gotViewportOfCmd : String -> Cmd Msg
 gotViewportOfCmd name =
     Task.attempt (GotViewportOf name) <| Dom.getViewportOf name
+
+
+gotElementOfCmd : String -> Cmd Msg
+gotElementOfCmd name =
+    Task.attempt (GotElementOf name) <| Dom.getElement name
 
 
 captureScreenArgs : String -> String -> Value
