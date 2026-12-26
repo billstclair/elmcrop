@@ -1130,6 +1130,9 @@ zeroDivViewport =
 
 
 {-| The central sampling function.
+
+This is how the selection from the left side gets to the right side.
+
 -}
 sampleLeftSide : Model -> ( Float, Float ) -> ( Float, Float ) -> ( Model, Cmd Msg )
 sampleLeftSide model mouseDownLeft mouseMoveLeft =
@@ -1192,21 +1195,21 @@ sampleLeftSide model mouseDownLeft mouseMoveLeft =
                         viewport
 
             ( divWidth, divHeight ) =
-                ( round divViewport.viewport.width, round divViewport.viewport.height )
+                ( divViewport.viewport.width, divViewport.viewport.height )
 
             ( widthDif, heightDif ) =
-                ( divWidth - imgWidth, divHeight - imgHeight )
+                ( divWidth - toFloat imgWidth, divHeight - toFloat imgHeight )
 
             ( imgLeft, imgRight ) =
                 if widthDif < 0 then
-                    ( -widthDif // 2, divWidth + (widthDif // 2) )
+                    ( negate widthDif / 2, divWidth + (widthDif / 2) )
 
                 else
                     ( 0, divWidth )
 
             ( imgTop, imgBottom ) =
                 if heightDif < 0 then
-                    ( -heightDif // 2, divHeight + (heightDif // 2) )
+                    ( negate heightDif / 2, divHeight + (heightDif / 2) )
 
                 else
                     ( 0, divHeight )
