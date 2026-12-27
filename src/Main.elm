@@ -1,4 +1,4 @@
----------------------------------------------------------------------
+--------------------------------------------------------------------
 --
 -- Main.elm
 -- ElmCrop - Clone of EasyCrop, in Elm, on the web.
@@ -1144,11 +1144,15 @@ sampleLeftSide model mouseDownLeft mouseMoveLeft =
             Debugging.log "leftDivViewPort" <|
                 Dict.get strings.leftDiv model.divViewports
 
+        leftDivElement =
+            Debugging.log "leftDivElement" <|
+                Dict.get strings.leftDiv model.divElements
+
         leftImgSize =
             Debugging.log "leftImgSize" <|
                 Dict.get strings.leftImg model.imgSizes
     in
-    if leftDivViewport == Nothing || leftImgSize == Nothing then
+    if leftDivViewport == Nothing || leftDivElement == Nothing || leftImgSize == Nothing then
         model |> withNoCmd
 
     else
