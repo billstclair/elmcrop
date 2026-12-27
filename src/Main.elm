@@ -587,6 +587,10 @@ viewLeftColumn model viewSizes =
                     text ""
 
                 Just capturedUrl ->
+                    let
+                        ( maxWidth, maxHeight ) =
+                            computeMaxImgSize strings.leftImg model
+                    in
                     span []
                         [ img
                             [ src capturedUrl
@@ -594,6 +598,8 @@ viewLeftColumn model viewSizes =
                             , style "object-fit" "contain"
                             , style "width" "100%"
                             , style "height" "100%"
+                            , style "max-width" maxWidth
+                            , style "max-height" maxHeight
                             , draggable "false"
                             ]
                             []
@@ -625,6 +631,18 @@ viewLeftColumn model viewSizes =
                             viewRedRectangle model mouseDownLeft mouseMoveLeft
             ]
         ]
+
+
+computeMaxImgSize : String -> Model -> ( String, String )
+computeMaxImgSize id model =
+    case Dict.get id model.imgSizes of
+        Nothing ->
+            ( "100%", "100%" )
+
+        Just imgSize ->
+            ( String.fromInt imgSize.naturalWidth
+            , String.fromInt imgSize.naturalHeight
+            )
 
 
 viewRedRectangle : Model -> ( Float, Float ) -> ( Float, Float ) -> Html msg
@@ -682,6 +700,10 @@ viewRightColumn model viewSizes =
                     text ""
 
                 Just selectedUrl ->
+                    let
+                        ( maxWidth, maxHeight ) =
+                            computeMaxImgSize strings.rightImg model
+                    in
                     span []
                         [ img
                             [ src selectedUrl
@@ -689,6 +711,8 @@ viewRightColumn model viewSizes =
                             , style "object-fit" "contain"
                             , style "width" "100%"
                             , style "height" "100%"
+                            , style "max-width" maxWidth
+                            , style "max-height" maxHeight
                             , draggable "true"
                             ]
                             []
