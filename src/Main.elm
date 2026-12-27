@@ -878,10 +878,8 @@ updateInternal msg model =
             }
                 |> (if model.now == 0 then
                         addImgSizes
-                            [ strings.leftDiv
-                            , strings.leftImg
+                            [ strings.leftImg
                             , strings.rightImg
-                            , strings.imgSize
                             ]
 
                     else
