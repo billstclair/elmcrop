@@ -591,18 +591,25 @@ viewLeftColumn model viewSizes =
                         ( maxWidth, maxHeight ) =
                             computeMaxImgSize strings.leftImg model
                     in
-                    span []
-                        [ img
-                            [ src capturedUrl
-                            , id strings.leftImg
-                            , style "object-fit" "contain"
-                            , style "width" "100%"
+                    div []
+                        [ div
+                            [ style "display" "flex"
+                            , style "align-items" "center"
+                            , style "justify-content" "center"
                             , style "height" "100%"
-                            , style "max-width" maxWidth
-                            , style "max-height" maxHeight
-                            , draggable "false"
                             ]
-                            []
+                            [ img
+                                [ src capturedUrl
+                                , id strings.leftImg
+                                , style "object-fit" "contain"
+                                , style "width" "100%"
+                                , style "height" "100%"
+                                , style "max-width" maxWidth
+                                , style "max-height" maxHeight
+                                , draggable "false"
+                                ]
+                                []
+                            ]
                         , case Dict.get strings.leftImg model.imgSizes of
                             Nothing ->
                                 text chars.nbsp
@@ -704,18 +711,25 @@ viewRightColumn model viewSizes =
                         ( maxWidth, maxHeight ) =
                             computeMaxImgSize strings.rightImg model
                     in
-                    span []
-                        [ img
-                            [ src selectedUrl
-                            , id strings.rightImg
-                            , style "object-fit" "contain"
-                            , style "width" "100%"
+                    div []
+                        [ div
+                            [ style "display" "flex"
+                            , style "align-items" "center"
+                            , style "justify-content" "center"
                             , style "height" "100%"
-                            , style "max-width" maxWidth
-                            , style "max-height" maxHeight
-                            , draggable "true"
                             ]
-                            []
+                            [ img
+                                [ src selectedUrl
+                                , id strings.rightImg
+                                , style "object-fit" "contain"
+                                , style "width" "100%"
+                                , style "height" "100%"
+                                , style "max-width" maxWidth
+                                , style "max-height" maxHeight
+                                , draggable "true"
+                                ]
+                                []
+                            ]
                         , case Dict.get strings.rightImg model.imgSizes of
                             Nothing ->
                                 text chars.nbsp
