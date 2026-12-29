@@ -1548,6 +1548,7 @@ type alias Pair =
 type alias SavedModel =
     { windowSize : Maybe WindowSize
     , divViewports : Dict String Viewport
+    , divElements : Dict String Element
     , imgSizes : Dict String ImgSize
     }
 
@@ -1556,6 +1557,7 @@ modelToSavedModel : Model -> SavedModel
 modelToSavedModel model =
     { windowSize = model.windowSize
     , divViewports = model.divViewports
+    , divElements = model.divElements
     , imgSizes = model.imgSizes
     }
 
@@ -1565,6 +1567,7 @@ savedModelToModel savedModel model =
     { model
         | windowSize = savedModel.windowSize
         , divViewports = savedModel.divViewports
+        , divElements = savedModel.divElements
         , imgSizes = savedModel.imgSizes
     }
 
@@ -1603,6 +1606,7 @@ encodeSavedModel savedModel =
     JE.object
         [ ( "windowSize", encodeMaybe windowSizeEncoder savedModel.windowSize )
         , ( "divViewports", JE.dict identity encodeViewport savedModel.divViewports )
+        , ( "divElements", JE.dict identity encodeElement savedModel.divElements )
         , ( "imgSizes", JE.dict identity encodeImgSize savedModel.imgSizes )
         ]
 
@@ -1612,6 +1616,7 @@ savedModelDecoder =
     JD.succeed SavedModel
         |> optional "windowSize" (JD.nullable windowSizeDecoder) Nothing
         |> optional "divViewports" (JD.dict viewportDecoder) Dict.empty
+        |> optional "divElements" (JD.dict elementDecoder) Dict.empty
         |> optional "imgSizes" (JD.dict imgSizeDecoder) Dict.empty
 
 
@@ -1673,6 +1678,98 @@ type alias ViewportViewport =
     , width : Float
     , height : Float
     }
+
+
+encodeElement : Element -> Value
+encodeElement element =
+    JE.object
+        [ ( "scene", encodeScene element.scene )
+        , ( "viewport", encodeElementViewport element.viewport )
+        , ( "element", encodeElementElement element.element )
+        ]
+
+
+elementDecoder : Decoder Element
+elementDecoder =
+    JD.succeed Element
+        |> required "scene" sceneDecoder
+        |> required "viewport" elementViewportDecoder
+        |> required "element" elementElementDecoder
+
+
+type alias ElementViewport =
+    { x : Float
+    , y : Float
+    , width : Float
+    , height : Float
+    }
+
+
+encodeElementViewport : ElementViewport -> Value
+encodeElementViewport ev =
+    JE.object
+        [ ( "x", JE.float ev.x )
+        , ( "y", JE.float ev.y )
+        , ( "width", JE.float ev.width )
+        , ( "height", JE.float ev.height )
+        ]
+
+
+elementViewportDecoder : Decoder ElementViewport
+elementViewportDecoder =
+    JD.succeed ElementViewport
+        |> required "x" JD.float
+        |> required "y" JD.float
+        |> required "width" JD.float
+        |> required "height" JD.float
+
+
+type alias Scene =
+    { width : Float
+    , height : Float
+    }
+
+
+encodeScene : Scene -> Value
+encodeScene scene =
+    JE.object
+        [ ( "width", JE.float scene.width )
+        , ( "height", JE.float scene.height )
+        ]
+
+
+sceneDecoder : Decoder Scene
+sceneDecoder =
+    JD.succeed Scene
+        |> required "width" JD.float
+        |> required "height" JD.float
+
+
+type alias ElementElement =
+    { x : Float
+    , y : Float
+    , width : Float
+    , height : Float
+    }
+
+
+encodeElementElement : ElementElement -> Value
+encodeElementElement ee =
+    JE.object
+        [ ( "x", JE.float ee.x )
+        , ( "y", JE.float ee.y )
+        , ( "width", JE.float ee.width )
+        , ( "height", JE.float ee.height )
+        ]
+
+
+elementElementDecoder : Decoder ElementElement
+elementElementDecoder =
+    JD.succeed ElementElement
+        |> required "x" JD.float
+        |> required "y" JD.float
+        |> required "width" JD.float
+        |> required "height" JD.float
 
 
 encodeViewportViewport : ViewportViewport -> Value
