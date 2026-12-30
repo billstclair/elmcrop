@@ -1250,6 +1250,8 @@ sampleLeftSide model mouseDownLeft mouseMoveLeft =
 
                 else
                     ( 0, divHeight )
+
+            --TODO: move and scale selection to match full-sized image
         in
         -- TODO: move image selection to right
         model |> withNoCmd
